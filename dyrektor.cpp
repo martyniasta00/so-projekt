@@ -1,8 +1,7 @@
 #include <iostream>
 #include <unistd.h>
 #include <sys/wait.h>
-#include <cstdio>
-#include <cstdlib>
+#include "wspolne.h"
 
 int main()
 {
@@ -15,13 +14,11 @@ int main()
         switch (fork())
         {
             case -1:
-            perror("fork error");
-            exit(1);
-            case 0: /* proces potomny */
+            blad("fork error"); // konczy proces
+            case 0: // proces potomny 
             execl("./kandydat", "kandydat", NULL);
-            perror("execl error");
-            exit(2);
-            default: /* proces macierzysty*/
+            blad("execl error"); // konczy proces
+            default: // proces macierzysty
             break;
         }
     }

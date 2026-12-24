@@ -2,7 +2,7 @@
 
 all: dyrektor kandydat
 
-dyrektor: dyrektor.cpp
+dyrektor: dyrektor.cpp wspolne.h
 	g++ -Wall -o dyrektor dyrektor.cpp
 
 kandydat: kandydat.cpp
