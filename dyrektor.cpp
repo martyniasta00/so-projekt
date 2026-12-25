@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include "wspolne.h"
+#include <string>
 
 int main(int argc, char *argv[])
 {
@@ -29,7 +30,42 @@ int main(int argc, char *argv[])
     int i;
 
     std::cout << "Dyrektor WORD, PID: " << getpid() << std::endl;
-    
+
+    //komisje
+    for (i=0; i<2; i++)
+    {
+        std::string nr = std::to_string(i+1);
+        switch (fork())
+        {
+            case -1:
+            blad("fork error"); // konczy proces
+            case 0: // proces potomny 
+            execl("./komisja", "komisja", nr.c_str(), NULL);
+            blad("execl error"); // konczy proces
+            default: // proces macierzysty
+            break;
+        }
+    }
+
+    const int K = 3;
+
+    //egzaminatorzy
+    for (i=0; i<K; i++)
+    {
+        std::string nr = std::to_string(i+1);
+        switch (fork())
+        {
+            case -1:
+            blad("fork error"); // konczy proces
+            case 0: // proces potomny 
+            execl("./egzaminator", "egzaminator", nr.c_str(), NULL);
+            blad("execl error"); // konczy proces
+            default: // proces macierzysty
+            break;
+        }
+    }
+
+    //kandydaci
     for (i=0; i<liczba; i++)
     {
         switch (fork())
@@ -44,7 +80,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    for (i=0; i<liczba; i++)
+    for (i=0; i<liczba+2+K; i++)
     {
         wait(NULL);
     }
