@@ -31,7 +31,28 @@ int main(int argc, char *argv[])
 
     std::cout << "Dyrektor WORD, PID: " << getpid() << std::endl;
 
-    //komisje
+    // kolejka komunikatow
+    key_t klucz_kolejki = ftok(SCIEZKA_KLUCZA, ID_KOLEJKA);
+    if (klucz_kolejki == -1) blad("ftok kolejka");
+
+    int kolejka = msgget(klucz_kolejki, IPC_CREAT | IPC_EXCL | 0600);
+    if (kolejka == -1) blad("msgget");
+
+    // semafory 
+    key_t klucz_semafory = ftok(SCIEZKA_KLUCZA, ID_SEMAFORY);
+    if (klucz_semafory == -1) blad("ftok semafory");
+
+    int semafory = semget(klucz_semafory, 2, IPC_CREAT | IPC_EXCL | 0600);
+    if (semafory == -1) blad("semget");
+
+    // pamiec dzielona
+    key_t klucz_pamiec = ftok(SCIEZKA_KLUCZA, ID_PAMIEC);
+    if (klucz_pamiec == -1) blad("ftok pamiec");
+
+    int pamiec = shmget(klucz_pamiec, sizeof(StanOsrodka), IPC_CREAT | IPC_EXCL | 0600);
+    if (pamiec == -1) blad("shmget");
+
+    // komisje
     for (i=0; i<2; i++)
     {
         std::string nr = std::to_string(i+1);
@@ -49,7 +70,7 @@ int main(int argc, char *argv[])
 
     const int K = 3;
 
-    //egzaminatorzy
+    // egzaminatorzy
     for (i=0; i<K; i++)
     {
         std::string nr = std::to_string(i+1);
@@ -65,7 +86,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    //kandydaci
+    // kandydaci
     for (i=0; i<liczba; i++)
     {
         switch (fork())
@@ -85,6 +106,14 @@ int main(int argc, char *argv[])
         wait(NULL);
     }
 
-    std::cout << "Wszyscy kandydaci zakończyli" << std::endl;
+    // sprzatanie
+    msgctl(kolejka, IPC_RMID, NULL);
+    if (msgctl(kolejka, IPC_RMID, NULL) == -1) perror("msgctl");
+    semctl(semafory, 0, IPC_RMID);
+    if (semctl(semafory, 0, IPC_RMID) == -1) perror("semctl");
+    shmctl(pamiec, IPC_RMID, NULL);
+    if (shmctl(pamiec, IPC_RMID, NULL) == -1) perror("shmctl");
+
+    std::cout << "Wszystkie procesy zakonczyly prace" << std::endl;
     return 0;
 }
