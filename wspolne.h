@@ -1,6 +1,16 @@
 #pragma once
 #include <cstdio>
 #include <cstdlib>
+#include <sys/ipc.h>
+#include <sys/msg.h>
+#include <sys/sem.h>
+#include <sys/shm.h>
+
+// Parametry do ftok()
+const char SCIEZKA_KLUCZA[] = ".";
+const char ID_KOLEJKA = 'Q';
+const char ID_SEMAFORY = 'S';
+const char ID_PAMIEC = 'M';
 
 // Wypisuje komunikat bledu systemowego (errno) i konczy proces
 inline void blad(const char *msg) 
@@ -8,3 +18,17 @@ inline void blad(const char *msg)
     perror(msg);
     exit(1);
 }
+
+struct Komunikat 
+{
+    long mtype; // typ komunikatu ( >0 )
+    int pid; // kto wysyla
+    int dane; // wynik
+};
+
+// Pamiec dzielona
+struct StanOsrodka 
+{
+    int ewakuacja; // 0 = normalnie, 1 = ewakuacja
+    int tura; // ktora tura egzaminu trwa
+};
