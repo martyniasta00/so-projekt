@@ -11,7 +11,24 @@ int main(int argc, char *argv[])
     }
 
     std::cout << "Egzaminator nr " << argv[1] << " PID: " << getpid() << std::endl;
+    
+    // kolejka komunikatow
+    key_t klucz_kolejki = ftok(SCIEZKA_KLUCZA, ID_KOLEJKA);
+    if (klucz_kolejki == -1) blad("ftok kolejka");
+
+    int kolejka = msgget(klucz_kolejki, 0);
+    if (kolejka == -1) blad("msgget");
+
+    // komunikat
+    Komunikat kom;
+    kom.mtype = MSG_GOTOWY;
+    kom.pid = getpid();
+    kom.dane = atoi(argv[1]); // numer egzaminatora zamieniony na liczbe
+
+    if(msgsnd(kolejka, &kom, ROZMIAR_KOM, 0) == -1) blad("msgsnd");
+
     sleep(2);
     std::cout << "Egzaminator nr " << argv[1] << " konczy prace" << std::endl;
+    
     return 0;
 }

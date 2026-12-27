@@ -12,6 +12,9 @@ const char ID_KOLEJKA = 'Q';
 const char ID_SEMAFORY = 'S';
 const char ID_PAMIEC = 'M';
 
+// Typy komunikatow w kolejce
+const long MSG_GOTOWY = 1; // egzaminator zglasza gotowosc
+
 // Wypisuje komunikat bledu systemowego (errno) i konczy proces
 inline void blad(const char *msg) 
 {
@@ -25,6 +28,9 @@ struct Komunikat
     int pid; // kto wysyla
     int dane; // wynik
 };
+
+// Rozmiar danych komunikatu
+const size_t ROZMIAR_KOM = sizeof(Komunikat) - sizeof(long);
 
 // Pamiec dzielona
 struct StanOsrodka 

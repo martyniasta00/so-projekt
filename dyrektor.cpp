@@ -86,6 +86,13 @@ int main(int argc, char *argv[])
         }
     }
 
+    for (i=0; i<K; i++)
+    {
+        Komunikat kom;
+        if (msgrcv(kolejka, &kom, ROZMIAR_KOM, MSG_GOTOWY, 0) == -1) blad("msgrcv");
+        std::cout << "Dyrektor: egzaminator nr " << kom.dane << " (PID " << kom.pid << ") gotowy" << std::endl; 
+    }
+
     // kandydaci
     for (i=0; i<liczba; i++)
     {
@@ -107,11 +114,8 @@ int main(int argc, char *argv[])
     }
 
     // sprzatanie
-    msgctl(kolejka, IPC_RMID, NULL);
     if (msgctl(kolejka, IPC_RMID, NULL) == -1) perror("msgctl");
-    semctl(semafory, 0, IPC_RMID);
     if (semctl(semafory, 0, IPC_RMID) == -1) perror("semctl");
-    shmctl(pamiec, IPC_RMID, NULL);
     if (shmctl(pamiec, IPC_RMID, NULL) == -1) perror("shmctl");
 
     std::cout << "Wszystkie procesy zakonczyly prace" << std::endl;
