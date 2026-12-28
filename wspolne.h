@@ -14,6 +14,7 @@ const char ID_PAMIEC = 'M';
 
 // Typy komunikatow w kolejce
 const long MSG_GOTOWY = 1; // egzaminator zglasza gotowosc
+const long MSG_ZGLOSZENIE = 2; // kandydat zglasza sie do dyrektora
 
 // Wypisuje komunikat bledu systemowego (errno) i konczy proces
 inline void blad(const char *msg) 
@@ -27,6 +28,8 @@ struct Komunikat
     long mtype; // typ komunikatu ( >0 )
     int pid; // kto wysyla
     int dane; // wynik
+    int wiek; // wiek kandydata
+    int teoria_zdana; // 1 = powtarza egzamin, ma juz zdana teorie
 };
 
 // Rozmiar danych komunikatu

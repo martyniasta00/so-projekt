@@ -24,6 +24,8 @@ int main(int argc, char *argv[])
     kom.mtype = MSG_GOTOWY;
     kom.pid = getpid();
     kom.dane = atoi(argv[1]); // numer egzaminatora zamieniony na liczbe
+    kom.wiek = 0;
+    kom.teoria_zdana = 0;
 
     if(msgsnd(kolejka, &kom, ROZMIAR_KOM, 0) == -1) blad("msgsnd");
 

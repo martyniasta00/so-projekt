@@ -3,6 +3,7 @@
 #include <sys/wait.h>
 #include "wspolne.h"
 #include <string>
+#include <vector>
 
 int main(int argc, char *argv[])
 {
@@ -106,6 +107,29 @@ int main(int argc, char *argv[])
             default: // proces macierzysty
             break;
         }
+    }
+
+    // listy
+    std::vector<int> dopuszczeni;
+    std::vector<int> niedopuszczeni;
+    for (i=0; i<liczba; i++)
+    {
+        Komunikat kom;
+        if(msgrcv(kolejka, &kom, ROZMIAR_KOM, MSG_ZGLOSZENIE, 0) == -1) blad("msgrcv");
+        if (kom.wiek >= 18) dopuszczeni.push_back(kom.pid);
+        else niedopuszczeni.push_back(kom.pid);
+    }
+
+    std::cout << "Lista dopuszczonych (" << dopuszczeni.size() << "): " << std::endl;
+    for (int pid : dopuszczeni)
+    {
+        std::cout << " " << pid << std::endl;
+    }
+
+    std::cout << "Lista niedopuszczonych (" << niedopuszczeni.size() << "): " << std::endl;
+    for (int pid : niedopuszczeni)
+    {
+        std::cout << " " << pid << std::endl;
     }
 
     for (i=0; i<liczba+2+K; i++)

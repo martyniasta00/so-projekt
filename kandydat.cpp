@@ -1,10 +1,42 @@
 #include <iostream>
 #include <unistd.h>
+#include <ctime>
+#include "wspolne.h"
 
-int main() 
+int main(int argc, char *argv[]) 
 {
+    srand(time(NULL) ^ getpid());
+
     std::cout << "Kandydat PID: " << getpid() << " rodzic (Dyrektor): " << getppid() << std::endl;
+    
+    int wiek;
+    if (rand() % 100 < 1) // 1% szans
+        wiek = 16 + rand() % 2; // niepelnoletni: 16-17
+    else
+        wiek = 18 + rand() % 53; // pelnoletni: 18-70
+
+    int powtarza = (rand() % 100 < 5); // 5% szans -> 1, inaczej 0
+
+    // kolejka komunikatow
+    key_t klucz_kolejki = ftok(SCIEZKA_KLUCZA, ID_KOLEJKA);
+    if (klucz_kolejki == -1) blad("ftok kolejka");
+
+    int kolejka = msgget(klucz_kolejki, 0);
+    if (kolejka == -1) blad("msgget");
+
+    // komunikat
+    Komunikat kom;
+    kom.mtype = MSG_ZGLOSZENIE;
+    kom.pid = getpid();
+    kom.dane = 0;
+    kom.wiek = wiek;
+    kom.teoria_zdana = powtarza;
+
+    if(msgsnd(kolejka, &kom, ROZMIAR_KOM, 0) == -1) blad("msgsnd");
+    std::cout << "Kandydat " << getpid() << ": wiek " << wiek << ", powtarza: " << (powtarza ? "tak" : "nie") << std::endl;
+
     sleep(1);
     std::cout << "Kandydat " << getpid() << " konczy" << std::endl;
+
     return 0;
 }
