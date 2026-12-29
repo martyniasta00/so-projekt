@@ -16,6 +16,10 @@ const char ID_PAMIEC = 'M';
 const long MSG_GOTOWY = 1; // egzaminator zglasza gotowosc
 const long MSG_ZGLOSZENIE = 2; // kandydat zglasza sie do dyrektora
 
+// Tury
+const int T1 = 5;
+const int T2 = 15;
+
 // Wypisuje komunikat bledu systemowego (errno) i konczy proces
 inline void blad(const char *msg) 
 {

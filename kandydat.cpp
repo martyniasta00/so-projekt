@@ -7,7 +7,7 @@ int main(int argc, char *argv[])
 {
     srand(time(NULL) ^ getpid());
 
-    std::cout << "Kandydat PID: " << getpid() << " rodzic (Dyrektor): " << getppid() << std::endl;
+    std::cout << "Kandydat PID: " << getpid() << " rodzic (Generator): " << getppid() << std::endl;
     
     int wiek;
     if (rand() % 100 < 1) // 1% szans

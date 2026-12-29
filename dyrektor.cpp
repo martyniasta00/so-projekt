@@ -94,19 +94,17 @@ int main(int argc, char *argv[])
         std::cout << "Dyrektor: egzaminator nr " << kom.dane << " (PID " << kom.pid << ") gotowy" << std::endl; 
     }
 
-    // kandydaci
-    for (i=0; i<liczba; i++)
+    // generator kandydatow
+    std::string ile = std::to_string(liczba);
+    switch (fork())
     {
-        switch (fork())
-        {
-            case -1:
-            blad("fork error"); // konczy proces
-            case 0: // proces potomny 
-            execl("./kandydat", "kandydat", NULL);
-            blad("execl error"); // konczy proces
-            default: // proces macierzysty
-            break;
-        }
+        case -1:
+        blad("fork error"); // konczy proces
+        case 0: // proces potomny 
+        execl("./generator", "generator", ile.c_str(), NULL);
+        blad("execl error"); // konczy proces
+        default: // proces macierzysty
+        break;
     }
 
     // listy
@@ -132,7 +130,7 @@ int main(int argc, char *argv[])
         std::cout << " " << pid << std::endl;
     }
 
-    for (i=0; i<liczba+2+K; i++)
+    for (i=0; i<1+2+K; i++)
     {
         wait(NULL);
     }
