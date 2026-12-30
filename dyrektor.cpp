@@ -4,6 +4,30 @@
 #include "wspolne.h"
 #include <string>
 #include <vector>
+#include <ctime>
+#include <cerrno>
+
+// Wysyla kandydatowi decyzje Dyrektora (typ komunikatu = PID kandydata, wiec tylko on go odbierze)
+void wyslij_decyzje(int kolejka, int pid_kandydata, int decyzja)
+{
+    Komunikat odp;
+    odp.mtype = pid_kandydata;
+    odp.pid = getpid();
+    odp.dane = decyzja;
+    odp.wiek = 0;
+    odp.teoria_zdana = 0;
+    if(msgsnd(kolejka, &odp, ROZMIAR_KOM, 0) == -1) blad("msgsnd");
+}
+
+// Wypisuje liste PID-ow z naglowkiem i liczba osob
+void wypisz_liste(const char *nazwa, const std::vector<int> &lista)
+{
+    std::cout << nazwa << " (" << lista.size() << "):" << std::endl;
+    for (int pid : lista)
+    {
+        std::cout << " " << pid << std::endl;
+    }
+}
 
 int main(int argc, char *argv[])
 {
@@ -94,6 +118,8 @@ int main(int argc, char *argv[])
         std::cout << "Dyrektor: egzaminator nr " << kom.dane << " (PID " << kom.pid << ") gotowy" << std::endl; 
     }
 
+    time_t start = time(NULL); // moment otwarcia osrodka
+
     // generator kandydatow
     std::string ile = std::to_string(liczba);
     switch (fork())
@@ -107,6 +133,9 @@ int main(int argc, char *argv[])
         break;
     }
 
+    int zostalo = (start + T1) - time(NULL);
+    if(zostalo > 0) sleep(zostalo);
+
     // listy
     std::vector<int> dopuszczeni;
     std::vector<int> niedopuszczeni;
@@ -114,29 +143,20 @@ int main(int argc, char *argv[])
     {
         Komunikat kom;
         if(msgrcv(kolejka, &kom, ROZMIAR_KOM, MSG_ZGLOSZENIE, 0) == -1) blad("msgrcv");
-        if (kom.wiek >= 18) dopuszczeni.push_back(kom.pid);
-        else niedopuszczeni.push_back(kom.pid);
-
-        Komunikat odp;
-        odp.mtype = kom.pid; // adresat: konkretny kandydat
-        odp.pid = getpid(); // nadawca: Dyrektor
-        odp.dane = (kom.wiek >= 18 ? DECYZJA_WPUSZCZONY : DECYZJA_NIEPELNOLETNI);
-        odp.wiek = 0;
-        odp.teoria_zdana = 0;
-        if(msgsnd(kolejka, &odp, ROZMIAR_KOM, 0) == -1) blad("msgsnd");
+        if(kom.wiek >= 18)
+        {
+            dopuszczeni.push_back(kom.pid);
+            wyslij_decyzje(kolejka, kom.pid, DECYZJA_WPUSZCZONY);
+        }
+        else
+        {
+           niedopuszczeni.push_back(kom.pid);
+           wyslij_decyzje(kolejka, kom.pid, DECYZJA_NIEPELNOLETNI); 
+        }
     }
 
-    std::cout << "Lista dopuszczonych (" << dopuszczeni.size() << "): " << std::endl;
-    for (int pid : dopuszczeni)
-    {
-        std::cout << " " << pid << std::endl;
-    }
-
-    std::cout << "Lista niedopuszczonych (" << niedopuszczeni.size() << "): " << std::endl;
-    for (int pid : niedopuszczeni)
-    {
-        std::cout << " " << pid << std::endl;
-    }
+    wypisz_liste("Lista dopuszczonych", dopuszczeni);
+    wypisz_liste("Lista niedopuszczonych", niedopuszczeni);
 
     for (i=0; i<1+2+K; i++)
     {
