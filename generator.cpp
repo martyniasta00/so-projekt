@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
     int i;
     for (i=0; i<liczba; i++)
     {
-        usleep((rand() % 701 + 100) * 1000); // 100-800 ms
+        usleep((PRZERWA_MIN_MS + rand() % (PRZERWA_MAX_MS - PRZERWA_MIN_MS + 1)) * 1000); 
         switch (fork())
         {
             case -1:
