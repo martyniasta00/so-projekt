@@ -116,6 +116,14 @@ int main(int argc, char *argv[])
         if(msgrcv(kolejka, &kom, ROZMIAR_KOM, MSG_ZGLOSZENIE, 0) == -1) blad("msgrcv");
         if (kom.wiek >= 18) dopuszczeni.push_back(kom.pid);
         else niedopuszczeni.push_back(kom.pid);
+
+        Komunikat odp;
+        odp.mtype = kom.pid; // adresat: konkretny kandydat
+        odp.pid = getpid(); // nadawca: Dyrektor
+        odp.dane = (kom.wiek >= 18 ? DECYZJA_WPUSZCZONY : DECYZJA_NIEPELNOLETNI);
+        odp.wiek = 0;
+        odp.teoria_zdana = 0;
+        if(msgsnd(kolejka, &odp, ROZMIAR_KOM, 0) == -1) blad("msgsnd");
     }
 
     std::cout << "Lista dopuszczonych (" << dopuszczeni.size() << "): " << std::endl;

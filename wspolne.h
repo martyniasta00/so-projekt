@@ -20,6 +20,12 @@ const long MSG_ZGLOSZENIE = 2; // kandydat zglasza sie do dyrektora
 const int T1 = 5;
 const int T2 = 15;
 
+// Decyzje Dyrektora (pola dane w odpowiedzi do kandydata)
+const int DECYZJA_WPUSZCZONY = 1;
+const int DECYZJA_NIEPELNOLETNI = 2;
+const int DECYZJA_SPOZNIONY = 3;
+
+
 // Wypisuje komunikat bledu systemowego (errno) i konczy proces
 inline void blad(const char *msg) 
 {

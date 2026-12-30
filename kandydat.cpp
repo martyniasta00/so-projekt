@@ -35,6 +35,12 @@ int main(int argc, char *argv[])
     if(msgsnd(kolejka, &kom, ROZMIAR_KOM, 0) == -1) blad("msgsnd");
     std::cout << "Kandydat " << getpid() << ": wiek " << wiek << ", powtarza: " << (powtarza ? "tak" : "nie") << std::endl;
 
+    // czekanie na decyzje Dyrektora
+    Komunikat odp;
+    if(msgrcv(kolejka, &odp, ROZMIAR_KOM, getpid(), 0) == -1) blad("msgrcv");
+    if(odp.dane == DECYZJA_WPUSZCZONY) std::cout << "Kandydat " << getpid() << ": wchodze na egzamin" << std::endl;
+    else if (odp.dane == DECYZJA_NIEPELNOLETNI) std::cout << "Kandydat " << getpid() << ": niedopuszczony (niepelnoletni)" << std::endl;
+
     sleep(1);
     std::cout << "Kandydat " << getpid() << " konczy" << std::endl;
 

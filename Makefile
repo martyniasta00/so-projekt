@@ -18,4 +18,5 @@ generator: generator.cpp wspolne.h
 	g++ -Wall -o generator generator.cpp
 
 clean:
-	rm -f dyrektor kandydat komisja egzaminator
+	rm -f dyrektor kandydat komisja egzaminator generator
+
