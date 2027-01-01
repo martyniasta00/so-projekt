@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
     if (klucz_kolejki == -1) blad("ftok kolejka");
 
     int kolejka = msgget(klucz_kolejki, 0);
-    if (kolejka == -1) blad("msgget");
+    if (kolejka == -1) blad("msgget kolejka");
 
     // komunikat
     Komunikat kom;
@@ -32,15 +32,24 @@ int main(int argc, char *argv[])
     kom.wiek = wiek;
     kom.teoria_zdana = powtarza;
 
-    if(msgsnd(kolejka, &kom, ROZMIAR_KOM, 0) == -1) blad("msgsnd");
+    if(msgsnd(kolejka, &kom, ROZMIAR_KOM, 0) == -1) blad("msgsnd zgloszenie");
     std::cout << "Kandydat " << getpid() << ": wiek " << wiek << ", powtarza: " << (powtarza ? "tak" : "nie") << std::endl;
 
     // czekanie na decyzje Dyrektora
     Komunikat odp;
-    if(msgrcv(kolejka, &odp, ROZMIAR_KOM, getpid(), 0) == -1) blad("msgrcv");
-    if(odp.dane == DECYZJA_WPUSZCZONY) std::cout << "Kandydat " << getpid() << ": wchodze na egzamin" << std::endl;
-    else if (odp.dane == DECYZJA_NIEPELNOLETNI) std::cout << "Kandydat " << getpid() << ": niedopuszczony (niepelnoletni)" << std::endl;
-
+    if(msgrcv(kolejka, &odp, ROZMIAR_KOM, getpid(), 0) == -1) blad("msgrcv decyzja");
+    switch (odp.dane)
+    {
+        case DECYZJA_WPUSZCZONY:
+            std::cout << "Kandydat " << getpid() << ": wchodze na egzamin" << std::endl;
+            break;
+        case DECYZJA_NIEPELNOLETNI:
+            std::cout << "Kandydat " << getpid() << ": niedopuszczony (niepelnoletni)" << std::endl;
+            break;
+        case DECYZJA_SPOZNIONY:
+            std::cout << "Kandydat " << getpid() << ": spozniony, nie wchodze" << std::endl;
+            break;
+    }
     sleep(1);
     std::cout << "Kandydat " << getpid() << " konczy" << std::endl;
 
