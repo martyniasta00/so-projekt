@@ -17,7 +17,7 @@ int main(int argc, char *argv[])
     if (klucz_kolejki == -1) blad("ftok kolejka");
 
     int kolejka = msgget(klucz_kolejki, 0);
-    if (kolejka == -1) blad("msgget");
+    if (kolejka == -1) blad("msgget kolejka");
 
     // komunikat
     Komunikat kom;
@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
     kom.wiek = 0;
     kom.teoria_zdana = 0;
 
-    if(msgsnd(kolejka, &kom, ROZMIAR_KOM, 0) == -1) blad("msgsnd");
+    if(msgsnd(kolejka, &kom, ROZMIAR_KOM, 0) == -1) blad("msgsnd gotowosc");
 
     sleep(2);
     std::cout << "Egzaminator nr " << argv[1] << " konczy prace" << std::endl;

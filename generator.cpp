@@ -26,10 +26,10 @@ int main(int argc, char *argv[])
         switch (fork())
         {
             case -1:
-            blad("fork error"); // konczy proces
+            blad("fork kandydat"); // konczy proces
             case 0: // proces potomny 
             execl("./kandydat", "kandydat", NULL);
-            blad("execl error"); // konczy proces
+            blad("execl kandydat"); // konczy proces
             default: // proces macierzysty
             break;
         }
